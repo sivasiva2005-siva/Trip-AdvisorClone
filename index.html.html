@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TripAdvisor — Explore the World</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* ── CSS VARIABLES ──────────────────────────────────────────── */
+    :root {
+      --green:   #00aa6c;
+      --green-d: #007a4d;
+      --green-l: #e6f7f1;
+      --black:   #0d1117;
+      --dark:    #1c2330;
+      --mid:     #4a5568;
+      --muted:   #8a98a8;
+      --border:  #e2e8f0;
+      --white:   #ffffff;
+      --cream:   #faf9f7;
+      --gold:    #f5a623;
+      --card-r:  14px;
+      --shadow:  0 4px 24px rgba(0,0,0,.08);
+      --shadow-h:0 12px 40px rgba(0,0,0,.15);
+    }
+
+    /* ── RESET ──────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--black);
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    img { display: block; width: 100%; object-fit: cover; }
+
+    /* ── HEADER ─────────────────────────────────────────────────── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    }
+    .header-inner {
+      max-width: 1280px; margin: 0 auto;
+      padding: 0 24px;
+      height: 68px;
+      display: flex; align-items: center; gap: 24px;
+    }
+
+    /* Logo */
+    .logo {
+      display: flex; align-items: center; gap: 8px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem; font-weight: 900;
+      color: var(--green);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .logo-owl {
+      width: 38px; height: 38px;
+      background: var(--green);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+
+    /* Search bar */
+    .search-wrap {
+      flex: 1; max-width: 480px;
+      position: relative;
+    }
+    .search-wrap input {
+      width: 100%; height: 42px;
+      padding: 0 16px 0 42px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .9rem;
+      background: var(--cream);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+    .search-wrap input:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(0,170,108,.12);
+      background: var(--white);
+    }
+    .search-wrap .search-icon {
+      position: absolute; left: 14px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted); font-size: 1rem; pointer-events: none;
+    }
+    .search-wrap button {
+      position: absolute; right: 6px; top: 50%;
+      transform: translateY(-50%);
+      background: var(--green); border: none; border-radius: 100px;
+      color: var(--white); padding: 6px 16px;
+      font-size: .82rem; font-weight: 600;
+      cursor: pointer; transition: background .2s;
+    }
+    .search-wrap button:hover { background: var(--green-d); }
+
+    /* Nav links */
+    .nav-links {
+      display: flex; align-items: center; gap: 4px;
+      margin-left: auto;
+    }
+    .nav-links a {
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: .88rem; font-weight: 500;
+      color: var(--mid);
+      transition: background .18s, color .18s;
+      white-space: nowrap;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      background: var(--green-l);
+      color: var(--green-d);
+    }
+    .btn-signin {
+      margin-left: 8px;
+      padding: 8px 18px !important;
+      background: var(--green) !important;
+      color: var(--white) !important;
+      border-radius: 100px !important;
+      font-weight: 600 !important;
+    }
+    .btn-signin:hover { background: var(--green-d) !important; }
+
+    /* Hamburger */
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+    .hamburger span { display: block; width: 22px; height: 2px; background: var(--dark); border-radius: 2px; transition: .3s; }
+
+    /* ── HORIZONTAL NAV BAR ─────────────────────────────────────── */
+    .nav-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-bar-inner {
+      max-width: 1280px; margin: 0 auto;
+      padding: 0 24px;
+      display: flex; align-items: center; gap: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-bar-inner::-webkit-scrollbar { display: none; }
+    .nav-bar-inner a {
+      display: flex; align-items: center; gap: 6px;
+      padding: 14px 18px;
+      font-size: .88rem; font-weight: 500;
+      color: var(--mid);
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: color .2s, border-color .2s;
+    }
+    .nav-bar-inner a:hover { color: var(--green); border-color: var(--green); }
+    .nav-bar-inner a.active { color: var(--green); border-color: var(--green); }
+    .nav-bar-inner a .icon { font-size: 1.1rem; }
+
+    /* ── HERO ────────────────────────────────────────────────────── */
+    .hero {
+      position: relative; overflow: hidden;
+      min-height: 520px;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(135deg, rgba(0,60,40,.72) 0%, rgba(0,130,80,.45) 60%, rgba(0,170,108,.3) 100%),
+        url('https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1600&q=80') center/cover no-repeat;
+      animation: hbg 14s ease-in-out infinite alternate;
+    }
+    @keyframes hbg {
+      from { transform: scale(1); }
+      to   { transform: scale(1.04); }
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      padding: 60px 24px;
+      max-width: 700px;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      background: rgba(255,255,255,.18);
+      color: #fff; font-size: .8rem; font-weight: 600;
+      letter-spacing: .12em; text-transform: uppercase;
+      padding: 5px 14px; border-radius: 100px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .hero-content h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 6vw, 3.8rem);
+      font-weight: 900; color: #fff;
+      line-height: 1.12; margin-bottom: 18px;
+      text-shadow: 0 2px 20px rgba(0,0,0,.25);
+    }
+    .hero-content p {
+      color: rgba(255,255,255,.85);
+      font-size: 1.05rem; margin-bottom: 36px;
+    }
+
+    /* Hero Search Box */
+    .hero-search {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 8px;
+      display: flex; align-items: center; gap: 0;
+      box-shadow: 0 8px 32px rgba(0,0,0,.18);
+      max-width: 580px; margin: 0 auto 24px;
+    }
+    .hero-search input {
+      flex: 1; border: none; outline: none;
+      padding: 10px 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .95rem; color: var(--dark);
+      background: transparent;
+    }
+    .hero-search input::placeholder { color: var(--muted); }
+    .hero-search select {
+      border: none; outline: none;
+      padding: 10px 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .88rem; color: var(--mid);
+      background: transparent;
+      cursor: pointer;
+    }
+    .hero-search-divider { width: 1px; height: 24px; background: var(--border); flex-shrink: 0; }
+    .hero-search button {
+      background: var(--green); color: var(--white);
+      border: none; border-radius: 10px;
+      padding: 12px 24px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .92rem; font-weight: 700;
+      cursor: pointer; transition: background .2s, transform .15s;
+      white-space: nowrap;
+    }
+    .hero-search button:hover { background: var(--green-d); transform: scale(1.02); }
+
+    /* Filters */
+    .hero-filters {
+      display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    }
+    .filter-chip {
+      background: rgba(255,255,255,.2);
+      color: #fff; font-size: .82rem; font-weight: 500;
+      padding: 6px 16px; border-radius: 100px;
+      border: 1.5px solid rgba(255,255,255,.35);
+      cursor: pointer; transition: background .2s;
+      backdrop-filter: blur(4px);
+    }
+    .filter-chip:hover, .filter-chip.active {
+      background: rgba(255,255,255,.35);
+    }
+
+    /* ── SECTION COMMONS ────────────────────────────────────────── */
+    section { padding: 64px 0; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+    .section-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      margin-bottom: 36px; gap: 16px;
+    }
+    .section-head h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 900; color: var(--dark);
+      line-height: 1.2;
+    }
+    .section-head p { color: var(--muted); font-size: .9rem; margin-top: 4px; }
+    .see-all {
+      color: var(--green); font-weight: 600; font-size: .88rem;
+      white-space: nowrap; transition: gap .2s;
+      display: flex; align-items: center; gap: 4px;
+    }
+    .see-all:hover { gap: 8px; }
+
+    /* ── CARD GRID ──────────────────────────────────────────────── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 24px;
+    }
+    .card-grid-3 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+
+    /* ── CARD ───────────────────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border-radius: var(--card-r);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      transition: transform .25s, box-shadow .25s;
+      cursor: pointer;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: var(--shadow-h); }
+    .card-img {
+      position: relative;
+      height: 200px; overflow: hidden;
+    }
+    .card-img img { height: 100%; transition: transform .4s; }
+    .card:hover .card-img img { transform: scale(1.06); }
+    .card-badge {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--green); color: var(--white);
+      font-size: .72rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 100px;
+      text-transform: uppercase; letter-spacing: .06em;
+    }
+    .card-fav {
+      position: absolute; top: 12px; right: 12px;
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,.9);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; cursor: pointer;
+      transition: background .2s;
+    }
+    .card-fav:hover { background: #fff; }
+    .card-body { padding: 16px 18px 20px; }
+    .card-category {
+      font-size: .75rem; font-weight: 600;
+      color: var(--green); text-transform: uppercase;
+      letter-spacing: .08em; margin-bottom: 6px;
+    }
+    .card-title {
+      font-weight: 700; font-size: 1rem; color: var(--dark);
+      margin-bottom: 8px; line-height: 1.3;
+    }
+    .card-desc {
+      font-size: .84rem; color: var(--muted);
+      margin-bottom: 12px; line-height: 1.5;
+      display: -webkit-box; -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-meta {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px;
+    }
+    .stars { color: var(--gold); font-size: .85rem; }
+    .rating-text { font-size: .8rem; color: var(--muted); }
+    .card-price {
+      font-size: .92rem; font-weight: 700; color: var(--dark);
+    }
+    .card-price span { font-size: .75rem; font-weight: 400; color: var(--muted); }
+
+    /* ── FEATURED DESTINATIONS (big cards) ─────────────────────── */
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto auto;
+      gap: 16px;
+    }
+    .dest-card {
+      position: relative; border-radius: var(--card-r);
+      overflow: hidden; cursor: pointer;
+      min-height: 220px;
+    }
+    .dest-card.big { grid-column: span 2; min-height: 300px; }
+    .dest-card img { height: 100%; transition: transform .4s; }
+    .dest-card:hover img { transform: scale(1.06); }
+    .dest-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.65) 0%, transparent 60%);
+    }
+    .dest-info {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      padding: 20px;
+    }
+    .dest-info h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem; font-weight: 700; color: #fff;
+      margin-bottom: 4px;
+    }
+    .dest-info p { font-size: .82rem; color: rgba(255,255,255,.8); }
+    .dest-tag {
+      position: absolute; top: 14px; left: 14px;
+      background: rgba(0,170,108,.9);
+      color: #fff; font-size: .72rem; font-weight: 700;
+      padding: 4px 12px; border-radius: 100px;
+      text-transform: uppercase; letter-spacing: .06em;
+    }
+
+    /* ── SEARCH FILTERS SECTION ─────────────────────────────────── */
+    .filter-section {
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 0;
+    }
+    .filter-row {
+      display: flex; align-items: center; gap: 16px;
+      flex-wrap: wrap;
+    }
+    .filter-label {
+      font-size: .82rem; font-weight: 600;
+      color: var(--mid); white-space: nowrap;
+    }
+    .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .fchip {
+      padding: 6px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-size: .82rem; font-weight: 500;
+      color: var(--mid); cursor: pointer;
+      transition: all .18s;
+    }
+    .fchip:hover { border-color: var(--green); color: var(--green); }
+    .fchip.active {
+      background: var(--green); color: var(--white);
+      border-color: var(--green);
+    }
+    .filter-select {
+      padding: 7px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 100px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: .82rem; color: var(--mid);
+      cursor: pointer; outline: none;
+      transition: border-color .2s;
+    }
+    .filter-select:focus { border-color: var(--green); }
+
+    /* ── TESTIMONIAL / QUOTE STRIP ──────────────────────────────── */
+    .quote-strip {
+      background: linear-gradient(135deg, var(--dark) 0%, #0f2318 100%);
+      padding: 64px 0; text-align: center;
+    }
+    .quote-strip blockquote {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.3rem, 3vw, 2rem);
+      color: var(--white); max-width: 720px; margin: 0 auto 20px;
+      line-height: 1.4;
+    }
+    .quote-strip cite { color: var(--green); font-style: normal; font-size: .9rem; font-weight: 600; }
+
+    /* ── STATS BAND ─────────────────────────────────────────────── */
+    .stats-band {
+      background: var(--green);
+      padding: 40px 0;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 24px; text-align: center;
+    }
+    .stat-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.4rem; font-weight: 900; color: var(--white);
+    }
+    .stat-label { font-size: .85rem; color: rgba(255,255,255,.8); margin-top: 4px; }
+
+    /* ── SECTION BG VARIATION ───────────────────────────────────── */
+    .section-alt { background: var(--white); }
+
+    /* ── FOOTER ─────────────────────────────────────────────────── */
+    footer {
+      background: var(--dark);
+      color: rgba(255,255,255,.7);
+      padding: 56px 0 32px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr);
+      gap: 40px; margin-bottom: 48px;
+    }
+    .footer-brand .logo { margin-bottom: 16px; }
+    .footer-brand p { font-size: .87rem; line-height: 1.7; }
+    .footer-col h4 {
+      color: var(--white); font-size: .88rem; font-weight: 700;
+      margin-bottom: 16px; text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    .footer-col li { margin-bottom: 10px; }
+    .footer-col a {
+      font-size: .87rem; color: rgba(255,255,255,.6);
+      transition: color .2s;
+    }
+    .footer-col a:hover { color: var(--green); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,.1);
+      padding-top: 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+    .footer-bottom p { font-size: .82rem; }
+    .social-links { display: flex; gap: 12px; }
+    .social-links a {
+      width: 36px; height: 36px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .95rem; color: rgba(255,255,255,.6);
+      transition: border-color .2s, color .2s;
+    }
+    .social-links a:hover { border-color: var(--green); color: var(--green); }
+
+    /* ── MOBILE NAV OVERLAY ─────────────────────────────────────── */
+    .mobile-nav {
+      display: none;
+      position: fixed; inset: 0;
+      background: var(--white); z-index: 200;
+      flex-direction: column; padding: 24px;
+    }
+    .mobile-nav.open { display: flex; }
+    .mobile-nav-close {
+      align-self: flex-end; font-size: 1.5rem;
+      cursor: pointer; margin-bottom: 24px;
+    }
+    .mobile-nav a {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 1.05rem; font-weight: 500;
+      color: var(--dark);
+    }
+
+    /* ── RESPONSIVE ─────────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .dest-grid { grid-template-columns: 1fr 1fr; }
+      .dest-card.big { grid-column: span 2; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .hamburger { display: flex; margin-left: auto; }
+      .hero-search { flex-direction: column; gap: 8px; border-radius: 12px; }
+      .hero-search input, .hero-search select { width: 100%; }
+      .hero-search-divider { display: none; }
+      .hero-search button { width: 100%; border-radius: 8px; }
+      .dest-grid { grid-template-columns: 1fr; }
+      .dest-card.big { grid-column: span 1; }
+    }
+
+    @media (max-width: 520px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ── ANIMATIONS ─────────────────────────────────────────────── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-content > * {
+      animation: fadeUp .7s ease both;
+    }
+    .hero-content > *:nth-child(1) { animation-delay: .1s; }
+    .hero-content > *:nth-child(2) { animation-delay: .25s; }
+    .hero-content > *:nth-child(3) { animation-delay: .4s; }
+    .hero-content > *:nth-child(4) { animation-delay: .55s; }
+    .hero-content > *:nth-child(5) { animation-delay: .7s; }
+  </style>
+</head>
+<body>
+
+<!-- ══ HEADER ═══════════════════════════════════════════════════════ -->
+<header>
+  <div class="header-inner">
+    <!-- Logo -->
+    <a href="#" class="logo">
+      <div class="logo-owl">🦉</div>
+      TripAdvisor
+    </a>
+
+    <!-- Search Bar -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" placeholder="Search destinations, hotels, restaurants…"/>
+      <button>Search</button>
+    </div>
+
+    <!-- Nav Links -->
+    <nav class="nav-links">
+      <a href="#hotels" class="active">Hotels</a>
+      <a href="#restaurants">Restaurants</a>
+      <a href="#flights">Flights</a>
+      <a href="#activities">Things To Do</a>
+      <a href="#" class="btn-signin">Sign In</a>
+    </nav>
+
+    <!-- Hamburger -->
+    <div class="hamburger" onclick="openMobileNav()">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile Nav -->
+<div class="mobile-nav" id="mobileNav">
+  <div class="mobile-nav-close" onclick="closeMobileNav()">✕</div>
+  <a href="#hotels">🏨 Hotels</a>
+  <a href="#restaurants">🍽 Restaurants</a>
+  <a href="#flights">✈️ Flights</a>
+  <a href="#activities">🎭 Things To Do</a>
+  <a href="#">Sign In</a>
+</div>
+
+<!-- ══ CATEGORY NAV BAR ════════════════════════════════════════════ -->
+<nav class="nav-bar">
+  <div class="nav-bar-inner">
+    <a href="#hotels" class="active"><span class="icon">🏨</span> Hotels</a>
+    <a href="#"><span class="icon">🏠</span> Vacation Rentals</a>
+    <a href="#restaurants"><span class="icon">🍽</span> Restaurants</a>
+    <a href="#flights"><span class="icon">✈️</span> Flights</a>
+    <a href="#activities"><span class="icon">🎭</span> Things To Do</a>
+    <a href="#"><span class="icon">🚗</span> Car Rentals</a>
+    <a href="#"><span class="icon">🚢</span> Cruises</a>
+    <a href="#"><span class="icon">🛍</span> Shopping</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ═════════════════════════════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <span class="hero-eyebrow">✦ 1 billion+ reviews &amp; opinions</span>
+    <h1>Where do you<br/>want to explore?</h1>
+    <p>Your next adventure is just a search away. Discover hotels, restaurants &amp; hidden gems.</p>
+
+    <!-- Hero Search Box -->
+    <div class="hero-search">
+      <input type="text" placeholder="City, destination or hotel name…"/>
+      <div class="hero-search-divider"></div>
+      <select>
+        <option>Hotels</option>
+        <option>Restaurants</option>
+        <option>Activities</option>
+        <option>Flights</option>
+      </select>
+      <div class="hero-search-divider"></div>
+      <button>🔍 Search</button>
+    </div>
+
+    <!-- Filter Chips -->
+    <div class="hero-filters">
+      <div class="filter-chip active">All</div>
+      <div class="filter-chip">Budget</div>
+      <div class="filter-chip">Luxury</div>
+      <div class="filter-chip">Beach</div>
+      <div class="filter-chip">Mountains</div>
+      <div class="filter-chip">City Break</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ STATS BAND ════════════════════════════════════════════════════ -->
+<div class="stats-band">
+  <div class="container">
+    <div class="stats-grid">
+      <div>
+        <div class="stat-val">1B+</div>
+        <div class="stat-label">Reviews & Opinions</div>
+      </div>
+      <div>
+        <div class="stat-val">8M+</div>
+        <div class="stat-label">Accommodations</div>
+      </div>
+      <div>
+        <div class="stat-val">140K+</div>
+        <div class="stat-label">Destinations</div>
+      </div>
+      <div>
+        <div class="stat-val">40+</div>
+        <div class="stat-label">Languages</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FEATURED DESTINATIONS ════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Featured Destinations</h2>
+        <p>Handpicked places travellers love right now</p>
+      </div>
+      <a href="#" class="see-all">See all →</a>
+    </div>
+
+    <div class="dest-grid">
+      <div class="dest-card big">
+        <img src="https://images.unsplash.com/photo-1555217851-6141535bd771?w=900&q=80" alt="Paris"/>
+        <div class="dest-overlay"></div>
+        <div class="dest-tag">🔥 Trending</div>
+        <div class="dest-info">
+          <h3>Paris, France</h3>
+          <p>✨ 48,200 reviews · City of Love</p>
+        </div>
+      </div>
+      <div class="dest-card">
+        <img src="https://images.unsplash.com/photo-1542051841857-5f90071e7989?w=600&q=80" alt="Tokyo"/>
+        <div class="dest-overlay"></div>
+        <div class="dest-info">
+          <h3>Tokyo, Japan</h3>
+          <p>🌸 32,400 reviews</p>
+        </div>
+      </div>
+      <div class="dest-card">
+        <img src="https://images.unsplash.com/photo-1490730141103-6cac27aaab94?w=600&q=80" alt="Bali"/>
+        <div class="dest-overlay"></div>
+        <div class="dest-tag">⭐ Top Rated</div>
+        <div class="dest-info">
+          <h3>Bali, Indonesia</h3>
+          <p>🌺 27,800 reviews</p>
+        </div>
+      </div>
+      <div class="dest-card">
+        <img src="https://images.unsplash.com/photo-1530521954074-e64f6810b32d?w=600&q=80" alt="Santorini"/>
+        <div class="dest-overlay"></div>
+        <div class="dest-info">
+          <h3>Santorini, Greece</h3>
+          <p>🫐 19,500 reviews</p>
+        </div>
+      </div>
+      <div class="dest-card">
+        <img src="https://images.unsplash.com/photo-1503614472-8c93d56e92ce?w=600&q=80" alt="New York"/>
+        <div class="dest-overlay"></div>
+        <div class="dest-info">
+          <h3>New York, USA</h3>
+          <p>🗽 56,200 reviews</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FILTER SECTION ════════════════════════════════════════════════ -->
+<div class="filter-section" id="hotels">
+  <div class="container">
+    <div class="filter-row">
+      <span class="filter-label">Filter by:</span>
+      <div class="filter-group">
+        <div class="fchip active" onclick="toggleChip(this)">All</div>
+        <div class="fchip" onclick="toggleChip(this)">Budget</div>
+        <div class="fchip" onclick="toggleChip(this)">Mid-range</div>
+        <div class="fchip" onclick="toggleChip(this)">Luxury</div>
+      </div>
+      <select class="filter-select">
+        <option>Price Range: Any</option>
+        <option>Under $50/night</option>
+        <option>$50–$150/night</option>
+        <option>$150–$300/night</option>
+        <option>$300+/night</option>
+      </select>
+      <select class="filter-select">
+        <option>Rating: Any</option>
+        <option>⭐⭐⭐⭐⭐ (5 stars)</option>
+        <option>⭐⭐⭐⭐ (4+ stars)</option>
+        <option>⭐⭐⭐ (3+ stars)</option>
+      </select>
+      <select class="filter-select">
+        <option>Sort: Recommended</option>
+        <option>Price: Low to High</option>
+        <option>Price: High to Low</option>
+        <option>Rating: High to Low</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<!-- ══ POPULAR HOTELS ════════════════════════════════════════════════ -->
+<section class="section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Popular Hotels</h2>
+        <p>Top-rated stays chosen by millions of travellers</p>
+      </div>
+      <a href="#" class="see-all">View all hotels →</a>
+    </div>
+
+    <div class="card-grid">
+      <!-- Hotel 1 -->
+      <div class="card">
+        <div class="card-img">
+          <img src="https://images.unsplash.com/photo-1566073771259-6a8506099945?w=500&q=80" alt="Hotel"/>
+          <span class="card-badge">Traveller's Choice</span>
+          <div class="card-fav">🤍</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">🏨 Luxury Hotel</div>
+          <div class="card-title">The Grand Palais Resort</div>
+          <div class="card-desc">Award-winning beachfront resort with infinity pools, spa, and panoramic ocean views.</div>
+          <div class="card-meta">
+            <div>
+              <div class="stars">★★★★★</div>
+              <div class="rating-text">4.9 · 2,340 reviews</div>
+            </div>
+            <div class="card-price">$380 <span>/night</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hotel 2 -->
+      <div class="card">
+        <div class="card-img">
+          <img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=500&q=80" alt="Hotel"/>
+          <span class="card-badge">Best Value</span>
+          <div class="card-fav">🤍</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">🏨 Boutique Hotel</div>
+          <div class="card-title">Villa d'Este Como</div>
+          <div class="card-desc">Historic Italian villa on Lake Como with lush gardens, elegant rooms, and fine dining.</div>
+          <div class="card-meta">
+            <div>
+              <div class="stars">★★★★★</div>
+              <div class="rating-text">4.8 · 1,876 reviews</div>
+            </div>
+            <div class="card-price">$220 <span>/night</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hotel 3 -->
+      <div class="card">
+        <div class="card-img">
+          <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=500&q=80" alt="Hotel"/>
+          <div class="card-fav">🤍</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">🏨 Urban Hotel</div>
+          <div class="card-title">Aman Tokyo</div>
+          <div class="card-desc">Ultra-minimalist sanctuary on the 33rd floor with breathtaking Mt. Fuji views.</div>
+          <div class="card-meta">
+            <div>
+              <div class="stars">★★★★★</div>
+              <div class="rating-text">4.9 · 3,012 reviews</div>
+            </div>
+            <div class="card-price">$950 <span>/night</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hotel 4 -->
+      <div class="card">
+        <div class="card-img">
+          <img src="https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=500&q=80" alt="Hotel"/>
+          <span class="card-badge">New</span>
+          <div class="card-fav">🤍</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">🏨 Resort</div>
+          <div class="card-title">Capella Singapore</div>
+          <div class="card-desc">Colonial-inspired resort on Sentosa Island with private lagoon and championship golf course.</div>
+          <div class="card-meta">
+            <div>
+              <div class="stars">★★★★★</div>
+              <div class="rating-text">4.7 · 987 reviews</div>
+            </div>
+            <div class="card-price">$540 <span>/night</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TOP RESTAURANTS ═══════════════════════════════════════════════ -->
+<section id="restaurants">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Top-Rated Restaurants</h2>
+        <p>Culinary gems celebrated by food lovers worldwide</p>
+      </div>
+      <a href="#" class="see-all">View all →</a>
+    </div>
+
+    <div class="card-grid card-grid-3">
+      <!-- Restaurant 1 -->
+      <div class="card">
+        <div class="card-img">
+          <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=500&q=80" alt="Restaurant"/>
+          <span class="card-badge">Michelin ⭐</span>
+          <div class="card-fav">🤍</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">🍽 French Cuisine</div>
+          <div class="card-title">Le Bernardin</div>
+          <div class="card-desc">Three Michelin-starred seafood temple in Midtown Manhattan offering an extraordinary tasting menu.</div>
+          <div class="card-meta">
+            <div>
+              <div class="stars">★★★★★</div>
+              <div class="rating-text">5.0 · 4,211 reviews</div>
+            </div>
+            <div class="card-price">$$$$ <span>Fine dining</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Restaurant 2 -->
+      <div class="card">
+        <div class="card-img">
+          <img src="https://images.unsplash.com/photo-1559339352-11d035aa65de?w=500&q=80" alt="Restaurant"/>
+          <div class="card-fav">🤍</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">🍣 Japanese</div>
+          <div class="card-title">Sukiyabashi Jiro</div>
+          <div class="card-desc">Legendary sushi counter in Tokyo with a 30-year waiting list and obsessive craftsmanship.</div>
+          <div class="card-meta">
+            <div>
+              <div class="stars">★★★★★</div>
+              <div class="rating-text">4.9 · 2,840 reviews</div>
+            </div>
+            <div class="card-price">$$$$ <span>Omakase</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Restaurant 3 -->
+      <div class="card">
+        <div class="card-img">
+          <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=500&q=80" alt="Restaurant"/>
+          <span class="card-badge">Must Visit</span>
+          <div class="card-fav">🤍</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">🌮 Mediterranean</div>
+          <div class="card-title">Mirazur, Côte d'Azur</div>
+          <div class="card-desc">World's No.1 restaurant perched above the French Riviera with garden-to-table ingredients.</div>
+          <div class="card-meta">
+            <div>
+              <div class="stars">★★★★★</div>
+              <div class="rating-text">4.9 · 1,960 reviews</div>
+            </div>
+            <div class="card-price">$$$$ <span>Tasting menu</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ THINGS TO DO ══════════════════════════════════════════════════ -->
+<section class="section-alt" id="activities">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Things To Do</h2>
+        <p>Unforgettable activities &amp; experiences</p>
+      </div>
+      <a href="#" class="see-all">Explore all →</a>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-img">
+          <img src="https://images.unsplash.com/photo-1533587851505-d119e13fa0d7?w=500&q=80" alt="Snorkeling"/>
+          <div class="card-fav">🤍</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">🤿 Water Sports</div>
+          <div class="card-title">Great Barrier Reef Snorkeling</div>
+          <div class="card-desc">Dive into the world's largest coral ecosystem with a guided full-day excursion.</div>
+          <div class="card-meta">
+            <div>
+              <div class="stars">★★★★★</div>
+              <div class="rating-text">4.8 · 5,600 reviews</div>
+            </div>
+            <div class="card-price">$89 <span>/person</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-img">
+          <img src="https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=500&q=80" alt="Hiking"/>
+          <span class="card-badge">Adventure</span>
+          <div class="card-fav">🤍</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">🥾 Hiking</div>
+          <div class="card-title">Inca Trail to Machu Picchu</div>
+          <div class="card-desc">Trek the legendary 4-day Inca Trail through cloud forests and ancient ruins to the Sun Gate.</div>
+          <div class="card-meta">
+            <div>
+              <div class="stars">★★★★★</div>
+              <div class="rating-text">4.9 · 3,210 reviews</div>
+            </div>
+            <div class="card-price">$650 <span>/person</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-img">
+          <img src="https://images.unsplash.com/photo-1516426122078-c23e76319801?w=500&q=80" alt="Safari"/>
+          <div class="card-fav">🤍</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">🦁 Wildlife</div>
+          <div class="card-title">Serengeti Safari Experience</div>
+          <div class="card-desc">Witness the Great Migration and spot the Big Five across Tanzania's iconic savannah plains.</div>
+          <div class="card-meta">
+            <div>
+              <div class="stars">★★★★★</div>
+              <div class="rating-text">5.0 · 1,780 reviews</div>
+            </div>
+            <div class="card-price">$1,200 <span>/person</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-img">
+          <img src="https://images.unsplash.com/photo-1504609813442-a8924e83f76e?w=500&q=80" alt="Culture"/>
+          <span class="card-badge">Cultural</span>
+          <div class="card-fav">🤍</div>
+        </div>
+        <div class="card-body">
+          <div class="card-category">🏛 Culture</div>
+          <div class="card-title">Kyoto Temples Walking Tour</div>
+          <div class="card-desc">Discover Fushimi Inari, Kinkaku-ji, and Arashiyama with a local expert guide.</div>
+          <div class="card-meta">
+            <div>
+              <div class="stars">★★★★☆</div>
+              <div class="rating-text">4.6 · 2,430 reviews</div>
+            </div>
+            <div class="card-price">$45 <span>/person</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ QUOTE STRIP ════════════════════════════════════════════════════ -->
+<div class="quote-strip">
+  <div class="container">
+    <blockquote>"Travelling — it leaves you speechless, then turns you into a storyteller."</blockquote>
+    <cite>— Ibn Battuta</cite>
+  </div>
+</div>
+
+<!-- ══ FOOTER ═════════════════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="logo" style="color:var(--green)">
+          <div class="logo-owl">🦉</div>
+          TripAdvisor
+        </div>
+        <p>The world's largest travel platform. Compare prices from 200+ booking sites in one place. Read millions of real traveller reviews.</p>
+      </div>
+
+      <div class="footer-col">
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="#">Hotels</a></li>
+          <li><a href="#">Vacation Rentals</a></li>
+          <li><a href="#">Flights</a></li>
+          <li><a href="#">Restaurants</a></li>
+          <li><a href="#">Things To Do</a></li>
+          <li><a href="#">Cruises</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>About</h4>
+        <ul>
+          <li><a href="#">About TripAdvisor</a></li>
+          <li><a href="#">Press</a></li>
+          <li><a href="#">Resources &amp; Policies</a></li>
+          <li><a href="#">Help Centre</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Investor Relations</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Community</h4>
+        <ul>
+          <li><a href="#">Write a Review</a></li>
+          <li><a href="#">Add a Place</a></li>
+          <li><a href="#">Join Forum</a></li>
+          <li><a href="#">Travellers' Choice</a></li>
+          <li><a href="#">GreenLeaders</a></li>
+          <li><a href="#">Travel Stories</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© 2026 TripAdvisor LLC. All rights reserved.</p>
+      <div class="social-links">
+        <a href="#">𝕏</a>
+        <a href="#">f</a>
+        <a href="#">in</a>
+        <a href="#">📷</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ══ JS ════════════════════════════════════════════════════════════ -->
+<script>
+  /* Mobile nav */
+  function openMobileNav()  { document.getElementById('mobileNav').classList.add('open'); }
+  function closeMobileNav() { document.getElementById('mobileNav').classList.remove('open'); }
+
+  /* Filter chips toggle */
+  function toggleChip(el) {
+    el.closest('.filter-group').querySelectorAll('.fchip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  /* Hero filter chips */
+  document.querySelectorAll('.hero-filters .filter-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      document.querySelectorAll('.hero-filters .filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    });
+  });
+
+  /* Favourite hearts toggle */
+  document.querySelectorAll('.card-fav').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      btn.textContent = btn.textContent === '🤍' ? '❤️' : '🤍';
+    });
+  });
+
+  /* Smooth active nav-bar highlight on scroll */
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const navLinks = document.querySelectorAll('.nav-bar-inner a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => { if (window.scrollY >= s.offsetTop - 100) current = s.id; });
+    navLinks.forEach(a => {
+      a.classList.remove('active');
+      if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>
